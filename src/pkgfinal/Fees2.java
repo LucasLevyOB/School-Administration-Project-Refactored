@@ -5,56 +5,23 @@
  */
 package pkgfinal;
 
-import java.sql.Connection;
-import java.sql.DriverManager;
 import java.sql.ResultSet;
-import java.sql.Statement;
-import javax.swing.JOptionPane;
+import java.sql.SQLException;
 import javax.swing.table.DefaultTableModel;
 
 /**
  *
  * @author XII-IP
  */
-public class Fees2 extends javax.swing.JFrame {
+public class Fees2 extends AbstractFeesFrame {
 
     /**
      * Creates new form Fees2
      */
     public Fees2() {
         initComponents();
-        DefaultTableModel dm = (DefaultTableModel)jTable1.getModel();
-        try
-        {
-            int count = dm.getRowCount();
-            for(int i=0;i<count;i++)
-            {
-                dm.removeRow(0);
-            }
-            
-            Class.forName("com.mysql.jdbc.Driver");
-            Connection con = DriverManager.getConnection("jdbc:mysql://localhost:3306/schooladmin","root","mysql");
-            Statement stmt = con.createStatement();
-            String sql = "select * from installment order by sno";
-            ResultSet rs = stmt.executeQuery(sql);
-            
-            while(rs.next())
-            {
-                  String sno = rs.getString(1);
-                  String cla = rs.getString(2);
-                  String ann = rs.getString(3);
-                  String Tuition = rs.getString(4);
-                  String Trans = rs.getString(5);
-                  String Meal = rs.getString(6);
-                  String Total = rs.getString(7);
-                  
-                  dm.addRow(new Object[]{sno,cla,ann,Tuition,Trans,Meal,Total});
-            }
-        }catch(Exception e)
-        {
-            JOptionPane.showMessageDialog(rootPane, e);
-        }
-            
+        DefaultTableModel dm = (DefaultTableModel) jTable1.getModel();
+        populateTable(dm);
     }
 
     /**
@@ -309,4 +276,21 @@ public class Fees2 extends javax.swing.JFrame {
     private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JTable jTable1;
     // End of variables declaration//GEN-END:variables
+
+    @Override
+    protected String getQuery() {
+        return "select * from installment order by sno";
+    }
+
+    @Override
+    protected Object[] mapRow(ResultSet resultSet) throws SQLException {
+        String sno = resultSet.getString(1);
+        String cla = resultSet.getString(2);
+        String ann = resultSet.getString(3);
+        String tuition = resultSet.getString(4);
+        String trans = resultSet.getString(5);
+        String meal = resultSet.getString(6);
+        String total = resultSet.getString(7);
+        return new Object[]{sno, cla, ann, tuition, trans, meal, total};
+    }
 }

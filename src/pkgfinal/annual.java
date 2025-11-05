@@ -5,54 +5,23 @@
  */
 package pkgfinal;
 
-import java.sql.Connection;
-import java.sql.DriverManager;
 import java.sql.ResultSet;
-import java.sql.Statement;
-import javax.swing.JOptionPane;
+import java.sql.SQLException;
 import javax.swing.table.DefaultTableModel;
 
 /**
  *
  * @author XII-IP
  */
-public class annual extends javax.swing.JFrame {
+public class annual extends AbstractFeesFrame {
 
     /**
      * Creates new form annual
      */
     public annual() {
         initComponents();
-        DefaultTableModel dm = (DefaultTableModel)jTable1.getModel();
-        try
-        {
-           int count =  dm.getRowCount();
-           for(int i=0;i<count;i++)
-           {
-               dm.removeRow(0);
-           }
-            Class.forName("com.mysql.jdbc.Driver");
-            Connection con = DriverManager.getConnection("jdbc:mysql://localhost:3306/schooladmin","root","mysql");
-            Statement stmt = con.createStatement();
-            String sql = "select * from annual";
-            ResultSet rs = stmt.executeQuery(sql);
-            
-            while(rs.next())
-            {
-                
-                  String cla = rs.getString(1);
-                  String ann = rs.getString(2);
-                  String Tuition = rs.getString(3);
-                  String Trans = rs.getString(4);
-                  String Meal = rs.getString(5);
-                  String Total = rs.getString(6);
-                  
-                  dm.addRow(new Object[]{cla,ann,Tuition,Trans,Meal,Total});
-            }
-        }catch(Exception e)
-        {
-            JOptionPane.showMessageDialog(rootPane, e);
-        }
+        DefaultTableModel dm = (DefaultTableModel) jTable1.getModel();
+        populateTable(dm);
     }
 
     /**
@@ -317,4 +286,20 @@ public class annual extends javax.swing.JFrame {
     private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JTable jTable1;
     // End of variables declaration//GEN-END:variables
+
+    @Override
+    protected String getQuery() {
+        return "select * from annual";
+    }
+
+    @Override
+    protected Object[] mapRow(ResultSet resultSet) throws SQLException {
+        String cla = resultSet.getString(1);
+        String ann = resultSet.getString(2);
+        String tuition = resultSet.getString(3);
+        String trans = resultSet.getString(4);
+        String meal = resultSet.getString(5);
+        String total = resultSet.getString(6);
+        return new Object[]{cla, ann, tuition, trans, meal, total};
+    }
 }

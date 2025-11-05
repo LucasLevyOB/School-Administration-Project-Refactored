@@ -1,0 +1,22 @@
+package pkgfinal;
+
+public enum ScreenType {
+    ADMIN_LOGIN,
+    ADMIN_HOME,
+    TEACHER_HOME,
+    STUDENT_HOME,
+    INSTALLMENTS,
+    FEES_1,
+    FEES_2,
+    FEES_3,
+    FEES_4,
+    STUDENT_RECORDS,
+    TEACHER_RECORDS,
+    NEW_STUDENT,
+    NEW_TEACHER,
+    ADMIN_SIGN_UP,
+    CHANGE_ADMIN_PASS,
+    FORGOT_PASSWORD,
+    INITIAL,
+    ANNUAL_FEES;
+}

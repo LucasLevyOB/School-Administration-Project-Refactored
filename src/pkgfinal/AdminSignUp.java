@@ -4,13 +4,18 @@
  * and open the template in the editor.
  */
 package pkgfinal;
-import java.sql.*;
+
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.SQLException;
 import javax.swing.JOptionPane;
 /**
  *
  * @author PC
  */
 public class AdminSignUp extends javax.swing.JFrame {
+
+    private final ScreenFactory screenFactory = new ScreenFactory();
 
     /**
      * Creates new form AdminSignUp
@@ -132,44 +137,44 @@ public class AdminSignUp extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
-        // TODO add your handling code here:
         String nm = name.getText();
         String id = ID.getText();
-        String pass = Password.getText();
-        String adpass = StrAdp.getText();
-        if(nm.isEmpty()||id.isEmpty()||pass.isEmpty()||adpass.isEmpty())
-        {
-            JOptionPane.showMessageDialog(this,"Please fill all the Entries","Error",JOptionPane.ERROR_MESSAGE);
+        String pass = new String(Password.getPassword());
+        String adpass = new String(StrAdp.getPassword());
+
+        ValidationChain chain = new ValidationChain()
+                .add(new RequiredFieldValidator(() -> nm, "Name"))
+                .add(new RequiredFieldValidator(() -> id, "Admin ID"))
+                .add(new RequiredFieldValidator(() -> pass, "Password"));
+        ValidationResult base = chain.validate();
+        if (!base.isValid()) {
+            JOptionPane.showMessageDialog(this, base.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+            return;
         }
-        else{
-            if(adpass.equals("1234"))
-            {
-                try{
-                    Class.forName("com.mysql.jdbc.Driver");
 
-                    Connection con = DriverManager.getConnection("jdbc:mysql://localhost:3306/schooladmin",
-                                                                 "root",
-                                                                 "mysql");
+        if (!adpass.equals("1234")) {
+            JOptionPane.showMessageDialog(this, "Incorrect Admin Password", "Error", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
 
-                    Statement stmt = con.createStatement();
+        ValidationResult unique = new UniqueAdminValidator(() -> id).validate();
+        if (!unique.isValid()) {
+            JOptionPane.showMessageDialog(this, unique.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
 
-                    String query = "insert into AdminLogin values('" +nm+ "','" +id+ "','" +pass+ "')";
-
-                    if (nm.matches("")||id.matches("")||pass.matches(""))
-                    {
-                        JOptionPane.showMessageDialog(this, "Please fill all the Entries");
-                    }
-
-                    else
-                    {   stmt.executeUpdate(query);
-                        JOptionPane.showMessageDialog(this,"You are now an Admin");
-                        new AdminHomePage().setVisible(true);
-                        this.dispose();
-                    }
-                }catch(ClassNotFoundException | SQLException e){JOptionPane.showMessageDialog(this, "ID already Exists");}
-            }
-            else 
-                JOptionPane.showMessageDialog(this, "Incorrect Admin Password","Error",JOptionPane.ERROR_MESSAGE);
+        String insert = "insert into adminlogin values (?,?,?)";
+        try (Connection con = DatabaseConnectionManager.getInstance().getConnection();
+             PreparedStatement ps = con.prepareStatement(insert)) {
+            ps.setString(1, nm);
+            ps.setString(2, id);
+            ps.setString(3, pass);
+            ps.executeUpdate();
+            JOptionPane.showMessageDialog(this, "You are now an Admin");
+            new NavigationCommand(screenFactory, ScreenType.ADMIN_HOME, this).execute();
+        } catch (SQLException e) {
+            JOptionPane.showMessageDialog(this, e.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+        } finally {
             name.setText("");
             ID.setText("");
             Password.setText("");
@@ -178,18 +183,16 @@ public class AdminSignUp extends javax.swing.JFrame {
     }//GEN-LAST:event_jButton1ActionPerformed
 
     private void jButton3ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton3ActionPerformed
-        // TODO add your handling code here:
-          JOptionPane.showMessageDialog(this,"Thank You For Using" + "\n"
-                                        + "Created By :-" + "\n"
-                                        + "Sanidhya Teni" + "\n"
-                                        + "Mahasvin Raj Mittal" + "\n"
-                                        + "Aatmik Jain");
+        JOptionPane.showMessageDialog(this,"Thank You For Using" + "\n"
+                                      + "Created By :-" + "\n"
+                                      + "Sanidhya Teni" + "\n"
+                                      + "Mahasvin Raj Mittal" + "\n"
+                                      + "Aatmik Jain");
+        new ExitCommand().execute();
     }//GEN-LAST:event_jButton3ActionPerformed
 
     private void jButton2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton2ActionPerformed
-        // TODO add your handling code here:
-        new AdminLogin().setVisible(true);
-        this.dispose();
+        new NavigationCommand(screenFactory, ScreenType.ADMIN_LOGIN, this).execute();
     }//GEN-LAST:event_jButton2ActionPerformed
 
     private void StrAdpActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_StrAdpActionPerformed

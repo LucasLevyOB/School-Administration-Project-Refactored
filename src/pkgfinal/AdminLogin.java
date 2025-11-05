@@ -4,13 +4,18 @@
  * and open the template in the editor.
  */
 package pkgfinal;
-import java.sql.*;
+
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import javax.swing.JOptionPane;
 /**
  *
  * @author PC
  */
 public class AdminLogin extends javax.swing.JFrame {
+    private final ScreenFactory screenFactory = new ScreenFactory();
     String id1;
     /**
      * Creates new form AdminLogin
@@ -131,69 +136,47 @@ public class AdminLogin extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
-        // TODO add your handling code here:
-        id1 = StrID.getText(); //CAPS are not cared
-        String pass = StrPass.getText();
-        String adpass = StrAdp.getText(); //Admin Password will have no appearance
-        if(adpass.equals("1234"))
-        {
-        try{
-            Class.forName("com.mysql.jdbc.Driver");
-            
-            Connection con = DriverManager.getConnection("jdbc:mysql://localhost:3306/schooladmin",
-                                                         "root",
-                                                         "mysql");
-            
-            Statement stmt = con.createStatement();
-            
-            String query = "Select * from adminlogin where ID = '" +id1+ "' and Password = '" +pass+ "'";
-            
-            ResultSet rs = stmt.executeQuery(query);
-            
-            if(rs.next())
-            {
-                new AdminHomePage().setVisible(true);
-                this.dispose();
-            }
-                else
-                JOptionPane.showMessageDialog(this, "Incorrect ID/Password");
-                 
-            StrID.setText("");
-            StrPass.setText("");
-        }catch(ClassNotFoundException | SQLException e){JOptionPane.showMessageDialog(this,e);}
-        
-        }
-        else
-                {
-                 JOptionPane.showMessageDialog(this, "Incorrect Admin Password"); 
-                 
+        id1 = StrID.getText();
+        String pass = new String(StrPass.getPassword());
+        String adpass = new String(StrAdp.getPassword());
+        if (adpass.equals("1234")) {
+            try (Connection con = DatabaseConnectionManager.getInstance().getConnection();
+                 PreparedStatement stmt = con.prepareStatement("Select * from adminlogin where ID = ? and Password = ?")) {
+                stmt.setString(1, id1);
+                stmt.setString(2, pass);
+                try (ResultSet rs = stmt.executeQuery()) {
+                    if (rs.next()) {
+                        new NavigationCommand(screenFactory, ScreenType.ADMIN_HOME, this).execute();
+                    } else {
+                        JOptionPane.showMessageDialog(this, "Incorrect ID/Password");
+                    }
                 }
+            } catch (SQLException e) {
+                JOptionPane.showMessageDialog(this, e.getMessage(), "Erro", JOptionPane.ERROR_MESSAGE);
+            }
+        } else {
+            JOptionPane.showMessageDialog(this, "Incorrect Admin Password");
+        }
         StrID.setText("");
         StrPass.setText("");
         StrAdp.setText("");
     }//GEN-LAST:event_jButton1ActionPerformed
 
     private void jButton3ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton3ActionPerformed
-        // TODO add your handling code here:
-                 JOptionPane.showMessageDialog(this,"Thank You For Using" + "\n"
-                                        + "Created By :-" + "\n"
-                                        + "Sanidhya Teni" + "\n"
-                                        + "Mahasvin Raj Mittal" + "\n"
-                                        + "Aatmik Jain");
-         System.exit(0);
-
+        JOptionPane.showMessageDialog(this,"Thank You For Using" + "\n"
+                                       + "Created By :-" + "\n"
+                                       + "Sanidhya Teni" + "\n"
+                                       + "Mahasvin Raj Mittal" + "\n"
+                                       + "Aatmik Jain");
+        new ExitCommand().execute();
     }//GEN-LAST:event_jButton3ActionPerformed
 
     private void jButton2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton2ActionPerformed
-        // TODO add your handling code here:
-        new ForgotPass().setVisible(true);
-        this.dispose();
+        new NavigationCommand(screenFactory, ScreenType.FORGOT_PASSWORD, this).execute();
     }//GEN-LAST:event_jButton2ActionPerformed
 
     private void jButton5ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton5ActionPerformed
-        // TODO add your handling code here:
-        new AdminSignUp().setVisible(true);
-        this.dispose();
+        new NavigationCommand(screenFactory, ScreenType.ADMIN_SIGN_UP, this).execute();
     }//GEN-LAST:event_jButton5ActionPerformed
 
     private void StrAdpActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_StrAdpActionPerformed

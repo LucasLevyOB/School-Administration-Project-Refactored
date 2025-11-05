@@ -11,6 +11,8 @@ package pkgfinal;
  */
 public class Installments extends javax.swing.JFrame {
 
+    private final ScreenFactory screenFactory = new ScreenFactory();
+
     /**
      * Creates new form Installments
      */
@@ -151,45 +153,31 @@ public class Installments extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
-        // TODO add your handling code here:
-        new Fees1().setVisible(true);
-        this.dispose();
+        new NavigationCommand(screenFactory, ScreenType.FEES_1, this).execute();
     }//GEN-LAST:event_jButton1ActionPerformed
 
     private void jButton2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton2ActionPerformed
-        // TODO add your handling code here:
-          new Fees3().setVisible(true);
-        this.dispose();
+        new NavigationCommand(screenFactory, ScreenType.FEES_3, this).execute();
     }//GEN-LAST:event_jButton2ActionPerformed
 
     private void jButton4ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton4ActionPerformed
-        // TODO add your handling code here:
-        new Fees2().setVisible(true);
-        this.dispose();
+        new NavigationCommand(screenFactory, ScreenType.FEES_2, this).execute();
     }//GEN-LAST:event_jButton4ActionPerformed
 
     private void jButton3ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton3ActionPerformed
-        // TODO add your handling code here:
-          new Fees4().setVisible(true);
-        this.dispose();
+        new NavigationCommand(screenFactory, ScreenType.FEES_4, this).execute();
     }//GEN-LAST:event_jButton3ActionPerformed
 
     private void jButton7ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton7ActionPerformed
-        // TODO add your handling code here:
-        new AdminLogin().setVisible(true);
-        this.dispose();
+        new NavigationCommand(screenFactory, ScreenType.ADMIN_LOGIN, this).execute();
     }//GEN-LAST:event_jButton7ActionPerformed
 
     private void jButton6ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton6ActionPerformed
-        // TODO add your handling code here:
-        new StudentHome().setVisible(true);
-        this.dispose();
+        new NavigationCommand(screenFactory, ScreenType.STUDENT_HOME, this).execute();
     }//GEN-LAST:event_jButton6ActionPerformed
 
     private void jButton5ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton5ActionPerformed
-        // TODO add your handling code here:
-        new annual().setVisible(true);
-        this.dispose();
+        new NavigationCommand(screenFactory, ScreenType.ANNUAL_FEES, this).execute();
     }//GEN-LAST:event_jButton5ActionPerformed
 
     /**

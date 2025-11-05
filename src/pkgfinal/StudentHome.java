@@ -13,6 +13,8 @@ import javax.swing.WindowConstants;
  */
 public class StudentHome extends javax.swing.JFrame {
 
+    private final ScreenFactory screenFactory = new ScreenFactory();
+
     /**
      * Creates new form StudentHome
      */
@@ -125,33 +127,23 @@ public class StudentHome extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void jButton5ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton5ActionPerformed
-        // TODO add your handling code here:
-        new StudentRecords().setVisible(true);
-        this.dispose();
+        new NavigationCommand(screenFactory, ScreenType.STUDENT_RECORDS, this).execute();
     }//GEN-LAST:event_jButton5ActionPerformed
 
     private void jButton7ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton7ActionPerformed
-        // TODO add your handling code here:
-        new Installments().setVisible(true);
-        this.dispose();
+        new NavigationCommand(screenFactory, ScreenType.INSTALLMENTS, this).execute();
     }//GEN-LAST:event_jButton7ActionPerformed
 
     private void jButton6ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton6ActionPerformed
-        // TODO add your handling code here:
-        new NewStudent().setVisible(true);
-        this.dispose();
+        new NavigationCommand(screenFactory, ScreenType.NEW_STUDENT, this).execute();
     }//GEN-LAST:event_jButton6ActionPerformed
 
     private void jButton9ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton9ActionPerformed
-            // TODO add your handling code here:
-        new AdminLogin().setVisible(true);
-        this.dispose();
+        new NavigationCommand(screenFactory, ScreenType.ADMIN_LOGIN, this).execute();
     }//GEN-LAST:event_jButton9ActionPerformed
 
     private void jButton2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton2ActionPerformed
-        // TODO add your handling code here:
-        new AdminHomePage().setVisible(true);
-        this.dispose();
+        new NavigationCommand(screenFactory, ScreenType.ADMIN_HOME, this).execute();
     }//GEN-LAST:event_jButton2ActionPerformed
 
     /**

@@ -4,7 +4,10 @@
  * and open the template in the editor.
  */
 package pkgfinal;
-import java.sql.*;
+
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.SQLException;
 import javax.swing.JOptionPane;
 /**
  *
@@ -12,14 +15,14 @@ import javax.swing.JOptionPane;
  */
 public class NewTeacher extends javax.swing.JFrame {
 
+    private final ScreenFactory screenFactory = new ScreenFactory();
+
     /**
      * Creates new form NewTeacher
      */
     public NewTeacher() {
         initComponents();
     }
-    String tid,nm,cno,add,post,dob,dept,month,sal;
-    int dd,mm,yy;
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -303,112 +306,62 @@ public class NewTeacher extends javax.swing.JFrame {
     }//GEN-LAST:event_CnoActionPerformed
 
     private void jButton2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton2ActionPerformed
-        // TODO add your handling code here:
-        new TeacherHome().setVisible(true);
-        this.dispose();
+        new NavigationCommand(screenFactory, ScreenType.TEACHER_HOME, this).execute();
     }//GEN-LAST:event_jButton2ActionPerformed
 
     private void jButton3ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton3ActionPerformed
-        // TODO add your handling code here:
-         JOptionPane.showMessageDialog(this,"Thank You For Using");
-        System.exit(0);
+        JOptionPane.showMessageDialog(this,"Thank You For Using");
+        new ExitCommand().execute();
     }//GEN-LAST:event_jButton3ActionPerformed
 
     private void jButton6ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton6ActionPerformed
-        // TODO add your handling code here:
-        tid = Tid.getText();
-        if(tid.isEmpty())
-        {
-            JOptionPane.showMessageDialog(this,"Please enter the Teacher ID","Error",JOptionPane.ERROR_MESSAGE);
+        String teacherId = Tid.getText().trim();
+        String teacherName = Name.getText();
+        String department = (String) jComboBox1.getSelectedItem();
+        String contactNumber = Cno.getText();
+        String addressValue = Add.getText();
+        String position = (String) jComboBox6.getSelectedItem();
+        String salaryValue = Sal.getText();
+
+        ValidationChain chain = new ValidationChain()
+                .add(new RequiredFieldValidator(() -> teacherId, "Teacher ID"))
+                .add(new RequiredFieldValidator(() -> teacherName, "Name"))
+                .add(new RequiredFieldValidator(() -> contactNumber, "Contact Number"))
+                .add(new RequiredFieldValidator(() -> addressValue, "Address"))
+                .add(new RequiredFieldValidator(() -> salaryValue, "Salary"))
+                .add(new UniqueTeacherValidator(() -> teacherId));
+        ValidationResult result = chain.validate();
+        if (!result.isValid()) {
+            JOptionPane.showMessageDialog(this, result.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+            return;
         }
-        else
-        {
-            nm = Name.getText();
-            dept = (String)jComboBox1.getSelectedItem();
-            dd = Integer.parseInt((String)jComboBox3.getSelectedItem());
-            month = (String)jComboBox4.getSelectedItem();
-                    switch (month)
-                            {
-                                case "January"  : mm = 1;
-                                break;
-                                case "February" : mm = 2;
-                                break;
-                                case "March"    : mm = 3;
-                                break;
-                                case "April"    : mm = 4;
-                                break;
-                                case "May"      : mm = 5;
-                                break;
-                                case "June"     : mm = 6;
-                                break;
-                                case "July"     : mm = 7;
-                                break;
-                                case "August"   : mm = 8;
-                                break;
-                                case "September": mm = 9;
-                                break;
-                                case "October"  : mm = 10;
-                                break;
-                                case "November" : mm = 11;
-                                break;
-                                case "December" : mm = 12;
-                                break;
-                            }
-            yy = Integer.parseInt((String) jComboBox5.getSelectedItem());
-            dob = yy+"/"+mm+"/"+dd ;
-            cno = Cno.getText();
-            add = Add.getText();
-            post = (String)jComboBox6.getSelectedItem();
-            sal = Sal.getText();
-            
-                try{
-                Class.forName("com.mysql.jdbc.Driver");
 
-                Connection con = DriverManager.getConnection("jdbc:mysql://localhost:3306/schooladmin",
-                                                             "root",
-                                                             "mysql");
-                Statement stmt = con.createStatement();
-                
-                String check = "Select * from TeacherRec where Tid = '" +tid+"'";
-                    
-                ResultSet rs = stmt.executeQuery(check);
+        int day = Integer.parseInt((String) jComboBox3.getSelectedItem());
+        int monthNumber = mapMonthToNumber((String) jComboBox4.getSelectedItem());
+        int year = Integer.parseInt((String) jComboBox5.getSelectedItem());
+        String dob = year + "/" + monthNumber + "/" + day;
 
-                if(rs.next())
-                {
-                    JOptionPane.showMessageDialog(this,"Teacher ID already exists" +"\n" +"Please Enter another Teacher ID","Error",JOptionPane.ERROR_MESSAGE);
-                    Tid.setText("");
-                }
-                else
-                {
-                    if(nm.isEmpty()||cno.isEmpty()||add.isEmpty()||sal.isEmpty())
-                    {
-                        JOptionPane.showMessageDialog(this,"Please fill all the entries","Error",JOptionPane.ERROR_MESSAGE);
-                    }
-                    else
-                    {
-                        String query = "insert into teacher1 values('" +tid+ "','" +nm+ "','" +dept+ "','" +dob+ "','" +cno+ "','" +add+ "','" +post+ "','" +sal+"')";
-
-                        stmt.executeUpdate(query);
-                        JOptionPane.showMessageDialog(this, "Successfully Entered");
-                    }
-                }
-            }catch(ClassNotFoundException | SQLException e){JOptionPane.showMessageDialog(this, e);}
-            
+        String insert = "insert into TeacherRec (Tid, Name, Dept, DOB, Cno, Address, Position, Salary) values (?,?,?,?,?,?,?,?)";
+        try (Connection connection = DatabaseConnectionManager.getInstance().getConnection();
+             PreparedStatement statement = connection.prepareStatement(insert)) {
+            statement.setString(1, teacherId);
+            statement.setString(2, teacherName);
+            statement.setString(3, department);
+            statement.setString(4, dob);
+            statement.setString(5, contactNumber);
+            statement.setString(6, addressValue);
+            statement.setString(7, position);
+            statement.setString(8, salaryValue);
+            statement.executeUpdate();
+            JOptionPane.showMessageDialog(this, "Successfully Entered");
+            resetForm();
+        } catch (SQLException ex) {
+            JOptionPane.showMessageDialog(this, ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
         }
     }//GEN-LAST:event_jButton6ActionPerformed
 
     private void jButton4ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton4ActionPerformed
-        // TODO add your handling code here:
-        Tid.setText("");
-        Name.setText("");
-        Cno.setText("");
-        Add.setText("");
-        Sal.setText("");
-        jComboBox1.setSelectedIndex(0);
-        jComboBox3.setSelectedIndex(0);
-        jComboBox4.setSelectedIndex(0);
-        jComboBox5.setSelectedIndex(0);
-        jComboBox6.setSelectedIndex(0);
+        resetForm();
     }//GEN-LAST:event_jButton4ActionPerformed
 
     private void jComboBox1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jComboBox1ActionPerformed
@@ -430,6 +383,50 @@ public class NewTeacher extends javax.swing.JFrame {
     private void jComboBox4ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jComboBox4ActionPerformed
         // TODO add your handling code here:
     }//GEN-LAST:event_jComboBox4ActionPerformed
+
+    private int mapMonthToNumber(String month) {
+        switch (month) {
+            case "January":
+                return 1;
+            case "February":
+                return 2;
+            case "March":
+                return 3;
+            case "April":
+                return 4;
+            case "May":
+                return 5;
+            case "June":
+                return 6;
+            case "July":
+                return 7;
+            case "August":
+                return 8;
+            case "September":
+                return 9;
+            case "October":
+                return 10;
+            case "November":
+                return 11;
+            case "December":
+                return 12;
+            default:
+                return 1;
+        }
+    }
+
+    private void resetForm() {
+        Tid.setText("");
+        Name.setText("");
+        Cno.setText("");
+        Add.setText("");
+        Sal.setText("");
+        jComboBox1.setSelectedIndex(0);
+        jComboBox3.setSelectedIndex(0);
+        jComboBox4.setSelectedIndex(0);
+        jComboBox5.setSelectedIndex(0);
+        jComboBox6.setSelectedIndex(0);
+    }
 
     /**
      * @param args the command line arguments

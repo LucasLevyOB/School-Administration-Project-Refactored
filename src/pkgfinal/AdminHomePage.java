@@ -13,6 +13,8 @@ import javax.swing.JOptionPane;
  */
 public class AdminHomePage extends javax.swing.JFrame {
 
+    private final ScreenFactory screenFactory = new ScreenFactory();
+
     /**
      * Creates new form AdminHomePage
      */
@@ -184,37 +186,29 @@ public class AdminHomePage extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void jButton6ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton6ActionPerformed
-        // TODO add your handling code here:
-        new ChangeAdminPass2().setVisible(true);
-        this.dispose();
+        new NavigationCommand(screenFactory, ScreenType.CHANGE_ADMIN_PASS, this).execute();
     }//GEN-LAST:event_jButton6ActionPerformed
 
     private void jButton5ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton5ActionPerformed
-        // TODO add your handling code here:
-        new AdminLogin().setVisible(true);
-        this.dispose();
+        new NavigationCommand(screenFactory, ScreenType.ADMIN_LOGIN, this).execute();
     }//GEN-LAST:event_jButton5ActionPerformed
 
     private void jButton4ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton4ActionPerformed
         // TODO add your handling code here:
-         JOptionPane.showMessageDialog(this,"Thank You For Using" + "\n"
-                                        + "Created By :-" + "\n"
-                                        + "Sanidhya Teni" + "\n"
-                                        + "Mahasvin Raj Mittal" + "\n"
-                                        + "Aatmik Jain");
-         System.exit(0);
+        JOptionPane.showMessageDialog(this,"Thank You For Using" + "\n"
+                                       + "Created By :-" + "\n"
+                                       + "Sanidhya Teni" + "\n"
+                                       + "Mahasvin Raj Mittal" + "\n"
+                                       + "Aatmik Jain");
+        new ExitCommand().execute();
     }//GEN-LAST:event_jButton4ActionPerformed
 
     private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
-        // TODO add your handling code here:
-        new TeacherHome().setVisible(true);
-        this.dispose();
+        new NavigationCommand(screenFactory, ScreenType.TEACHER_HOME, this).execute();
     }//GEN-LAST:event_jButton1ActionPerformed
 
     private void jButton2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton2ActionPerformed
-        // TODO add your handling code here:
-        new StudentHome().setVisible(true);
-        this.dispose();
+        new NavigationCommand(screenFactory, ScreenType.STUDENT_HOME, this).execute();
                 
     }//GEN-LAST:event_jButton2ActionPerformed
 

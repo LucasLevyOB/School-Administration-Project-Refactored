@@ -4,13 +4,18 @@
  * and open the template in the editor.
  */
 package pkgfinal;
-import java.sql.*;
+
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.SQLException;
 import javax.swing.JOptionPane;
 /**
  *
  * @author PC
  */
 public class NewStudent extends javax.swing.JFrame {
+
+    private final ScreenFactory screenFactory = new ScreenFactory();
 
     /**
      * Creates new form StdRec
@@ -19,8 +24,6 @@ public class NewStudent extends javax.swing.JFrame {
         initComponents();
         this.setSize(988, 560);
     }
-    int sno,dd,mm,yy,dda,mma,yya;
-    String nm,fnm,mnm,cno,add,month,dob,montha,doa,cla;
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -372,141 +375,65 @@ public class NewStudent extends javax.swing.JFrame {
     }//GEN-LAST:event_mnameActionPerformed
 
     private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
-        // TODO add your handling code here:
-        
-        try{
-            sno = Integer.parseInt(schno.getText());
-            nm = name.getText();
-            fnm = fname.getText();
-            mnm = mname.getText();
-            cno = contact.getText();
-            add = address.getText();
-            dd = Integer.parseInt((String) jComboBox1.getSelectedItem());
-            mm = 1;
-            month = (String)jComboBox2.getSelectedItem();
-                    switch (month)
-                            {
-                                case "January"  : mm = 1;
-                                break;
-                                case "February" : mm = 2;
-                                break;
-                                case "March"    : mm = 3;
-                                break;
-                                case "April"    : mm = 4;
-                                break;
-                                case "May"      : mm = 5;
-                                break;
-                                case "June"     : mm = 6;
-                                break;
-                                case "July"     : mm = 7;
-                                break;
-                                case "August"   : mm = 8;
-                                break;
-                                case "September": mm = 9;
-                                break;
-                                case "October"  : mm = 10;
-                                break;
-                                case "November" : mm = 11;
-                                break;
-                                case "December" : mm = 12;
-                                break;
-                            }
-            yy = Integer.parseInt((String) jComboBox3.getSelectedItem());
-            dob = yy+"/"+mm+"/"+dd ;
-            dda = Integer.parseInt((String) jComboBox4.getSelectedItem());
-            mma = 1;
-            montha = (String)jComboBox5.getSelectedItem();
-                    switch (montha)
-                            {
-                                case "January"  : mma = 1;
-                                break;
-                                case "February" : mma = 2;
-                                break;
-                                case "March"    : mma = 3;
-                                break;
-                                case "April"    : mma = 4;
-                                break;
-                                case "May"      : mma = 5;
-                                break;
-                                case "June"     : mma = 6;
-                                break;
-                                case "July"     : mma = 7;
-                                break;
-                                case "August"   : mma = 8;
-                                break;
-                                case "September": mma = 9;
-                                break;
-                                case "October"  : mma = 10;
-                                break;
-                                case "November" : mma = 11;
-                                break;
-                                case "December" : mma = 12;
-                                break;
-                            }
-            yya = Integer.parseInt((String) jComboBox6.getSelectedItem());
-            doa = yya+"/"+mma+"/"+dda ;
-            cla = (String) jComboBox7.getSelectedItem();
+        String scholarNumber = schno.getText().trim();
+        String studentName = name.getText();
+        String fatherName = fname.getText();
+        String motherName = mname.getText();
+        String contactNumber = contact.getText();
+        String addressValue = address.getText();
 
-            
-                try{
-                    Class.forName("com.mysql.jdbc.Driver");
+        ValidationChain chain = new ValidationChain()
+                .add(new NumericValidator(() -> scholarNumber, "Scholar Number"))
+                .add(new RequiredFieldValidator(() -> studentName, "Name"))
+                .add(new RequiredFieldValidator(() -> fatherName, "Father Name"))
+                .add(new RequiredFieldValidator(() -> motherName, "Mother Name"))
+                .add(new RequiredFieldValidator(() -> contactNumber, "Contact Number"))
+                .add(new RequiredFieldValidator(() -> addressValue, "Address"))
+                .add(new UniqueStudentValidator(() -> scholarNumber));
+        ValidationResult validationResult = chain.validate();
+        if (!validationResult.isValid()) {
+            JOptionPane.showMessageDialog(this, validationResult.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
 
-                    Connection con = DriverManager.getConnection("jdbc:mysql://localhost:3306/schooladmin",
-                                                                 "root",
-                                                                 "mysql");
+        int sno = Integer.parseInt(scholarNumber);
+        int dd = Integer.parseInt((String) jComboBox1.getSelectedItem());
+        int mm = mapMonthToNumber((String) jComboBox2.getSelectedItem());
+        int yy = Integer.parseInt((String) jComboBox3.getSelectedItem());
+        String dob = yy + "/" + mm + "/" + dd;
 
-                    Statement stmt = con.createStatement();
-                    
-                    String check = "Select * from StdRec where SchNo = '" +sno+"'|| Name ='"+nm+"'";
-                    
-                    ResultSet rs = stmt.executeQuery(check);
-                    
-                    if(!rs.next())
-                    {
-                        if(nm.isEmpty()||fnm.isEmpty()||mnm.isEmpty()||cno.isEmpty()||add.isEmpty())
-                        {
-                            JOptionPane.showMessageDialog(this,"Please fill all the entries","Error",JOptionPane.ERROR_MESSAGE);
-                        }
-                        else
-                        {
-                            String query = "insert into StdRec values (" +sno+ ",'" +nm+ "','" +fnm+ "','" +mnm+"','" +dob+ "','" +cno+ "','" +add+ "','" +doa+"','" +cla+"')";
+        int dda = Integer.parseInt((String) jComboBox4.getSelectedItem());
+        int mma = mapMonthToNumber((String) jComboBox5.getSelectedItem());
+        int yya = Integer.parseInt((String) jComboBox6.getSelectedItem());
+        String doa = yya + "/" + mma + "/" + dda;
+        String cla = (String) jComboBox7.getSelectedItem();
 
-                            stmt.executeUpdate(query);
-
-                            JOptionPane.showMessageDialog(this, "Successfully Entered");
-                        }
-                    }
-                    else
-                    {
-                        JOptionPane.showMessageDialog(this,"Scholar Number already exists" +"\n" +"Please Enter another Scholar Number","Error",JOptionPane.ERROR_MESSAGE);
-                        schno.setText("");
-                    }
-                }catch(ClassNotFoundException | SQLException e){ JOptionPane.showMessageDialog(this,e);}
-        }catch(NumberFormatException e){JOptionPane.showMessageDialog(this, "Please enter a valid Scholar Number");}
+        String insert = "insert into StdRec (SchNo, Name, FatherName, MotherName, DOB, Cno, Address, DOA, COA) values (?,?,?,?,?,?,?,?,?)";
+        try (Connection connection = DatabaseConnectionManager.getInstance().getConnection();
+             PreparedStatement statement = connection.prepareStatement(insert)) {
+            statement.setInt(1, sno);
+            statement.setString(2, studentName);
+            statement.setString(3, fatherName);
+            statement.setString(4, motherName);
+            statement.setString(5, dob);
+            statement.setString(6, contactNumber);
+            statement.setString(7, addressValue);
+            statement.setString(8, doa);
+            statement.setString(9, cla);
+            statement.executeUpdate();
+            JOptionPane.showMessageDialog(this, "Successfully Entered");
+            resetForm();
+        } catch (SQLException ex) {
+            JOptionPane.showMessageDialog(this, ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+        }
     }//GEN-LAST:event_jButton1ActionPerformed
 
     private void jButton3ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton3ActionPerformed
-        // TODO add your handling code here:
-        new AdminLogin().setVisible(true);
-        this.dispose();
+        new NavigationCommand(screenFactory, ScreenType.ADMIN_LOGIN, this).execute();
     }//GEN-LAST:event_jButton3ActionPerformed
 
     private void jButton4ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton4ActionPerformed
-        // TODO add your handling code here:
-        schno.setText("");
-        name.setText("");
-        fname.setText("");
-        mname.setText("");
-        contact.setText("");
-        address.setText("");
-        jComboBox1.setSelectedIndex(0);
-        jComboBox2.setSelectedIndex(0);
-        jComboBox3.setSelectedIndex(0);
-        jComboBox4.setSelectedIndex(0);
-        jComboBox5.setSelectedIndex(0);
-        jComboBox6.setSelectedIndex(0);
-        jComboBox7.setSelectedIndex(0);
-       
+        resetForm();
     }//GEN-LAST:event_jButton4ActionPerformed
 
     private void jComboBox4ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jComboBox4ActionPerformed
@@ -526,10 +453,55 @@ public class NewStudent extends javax.swing.JFrame {
     }//GEN-LAST:event_jComboBox6ActionPerformed
 
     private void jButton5ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton5ActionPerformed
-        // TODO add your handling code here:
-        new StudentHome().setVisible(true);
-        this.dispose();
+        new NavigationCommand(screenFactory, ScreenType.STUDENT_HOME, this).execute();
     }//GEN-LAST:event_jButton5ActionPerformed
+
+    private int mapMonthToNumber(String month) {
+        switch (month) {
+            case "January":
+                return 1;
+            case "February":
+                return 2;
+            case "March":
+                return 3;
+            case "April":
+                return 4;
+            case "May":
+                return 5;
+            case "June":
+                return 6;
+            case "July":
+                return 7;
+            case "August":
+                return 8;
+            case "September":
+                return 9;
+            case "October":
+                return 10;
+            case "November":
+                return 11;
+            case "December":
+                return 12;
+            default:
+                return 1;
+        }
+    }
+
+    private void resetForm() {
+        schno.setText("");
+        name.setText("");
+        fname.setText("");
+        mname.setText("");
+        contact.setText("");
+        address.setText("");
+        jComboBox1.setSelectedIndex(0);
+        jComboBox2.setSelectedIndex(0);
+        jComboBox3.setSelectedIndex(0);
+        jComboBox4.setSelectedIndex(0);
+        jComboBox5.setSelectedIndex(0);
+        jComboBox6.setSelectedIndex(0);
+        jComboBox7.setSelectedIndex(0);
+    }
 
     /**
      * @param args the command line arguments
